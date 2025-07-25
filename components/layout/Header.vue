@@ -54,8 +54,8 @@ export default {
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
-  width: 90%;
-  max-width: 1200px;
+  width: 95vw;
+  /* max-width: 1200px; */
   background: #f5f5f5;
   border-radius: 16px;
   display: flex;
