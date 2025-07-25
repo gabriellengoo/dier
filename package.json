@@ -1,0 +1,24 @@
+{
+  "name": "dier",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "nuxt",
+    "build": "nuxt build",
+    "start": "nuxt start",
+    "generate": "nuxt generate"
+  },
+  "dependencies": {
+    "@nuxtjs/sanity": "^0.10.0",
+    "@sanity/client": "^2.21.7",
+    "core-js": "^3.15.1",
+    "nuxt": "^2.15.7",
+    "sanity-blocks-vue-component": "^0.1.0"
+  },
+  "devDependencies": {
+    "@nuxtjs/tailwindcss": "^6.14.0",
+    "autoprefixer": "^10.4.21",
+    "postcss": "^8.5.6",
+    "tailwindcss": "^3.3.3"
+  }
+}

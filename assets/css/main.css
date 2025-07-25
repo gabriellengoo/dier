@@ -1,0 +1,67 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body{
+    margin: 0;
+}
+
+/* Clean base styles */
+body {
+    margin: 0;
+    font-family: 'Helvetica Neue', sans-serif;
+    font-family: system-ui;
+    background-color: white;
+    color: #111;
+  }
+  
+  a {
+    text-decoration: none;
+    color: inherit;
+  }
+  
+  /* .hero {
+    height: 100vh;
+    background: url('/hero.jpg') center center / cover no-repeat;
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  } */
+/*   
+  .hero-text {
+    font-size: 2.5rem;
+    font-weight: 400;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.75);
+    padding: 1rem 2rem;
+    border-radius: 2rem;
+    backdrop-filter: blur(10px);
+  } */
+  
+  .section-link {
+    position: relative;
+    display: inline-block;
+    margin: 2rem;
+    font-size: 1rem;
+    letter-spacing: 0.05em;
+    transition: opacity 0.3s ease;
+  }
+  
+  .section-link:hover::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -4px;
+    width: 100%;
+    height: 1px;
+    background-color: #000;
+  }
+  
+  .footer {
+    padding: 1rem 2rem;
+    font-size: 0.9rem;
+    color: #999;
+    text-align: center;
+  }
+  
