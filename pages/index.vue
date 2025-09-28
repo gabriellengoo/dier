@@ -1,37 +1,42 @@
 <template>
-  <div class="page-wrapper">
-    <!-- <Header /> -->
+  <!--     exitSrc="/videos/home-to-hub1.mp4"  -->
+  <HubVideo
+    introSrc="/videos/home.mp4"
+    storageKey="homeVideoSeen"
+    ref="homeVideo"
+  >
+    <template #default="{ startExit, goToHub, showOverlay }">
+      <div class="overlay" v-if="showOverlay">
+        <h1 class="overlay-title">Home</h1>
 
-    <main class="hero-wrapper">
-      <transition-group name="fade" tag="div" class="hero-slides-container">
-        <div
-          v-for="(slide, i) in slides"
-          :key="i"
-          v-show="currentSlide === i"
-          class="hero-slide"
-          :style="{ backgroundImage: `url(${slide.asset.url})` }"
-        >
-        <!-- <div class="header-center">
-        <img src="/logo.png" alt="Logo" class="logo" />
-      </div> -->
-          <div class="hero-overlay">
-          
-            <h1 class="hero-text">IDENTITY</h1>
-
-            <div class="hero-buttons">
-              <button class="btn-ghost">COLLECTION I</button>
-              <button class="btn-ghost">EXPERIENCE</button>
-            </div>
-          </div>
+        <!-- branches -->
+        <div class="branch branch1">
+          <span class="dot"></span>
+          <nuxt-link to="/hub1" class="hub-link">Art District</nuxt-link>
         </div>
-      </transition-group>
-    </main>
-  </div>
+
+        <div class="branch branch2">
+          <span class="dot"></span>
+          <nuxt-link to="/hub2" class="hub-link">Sound District</nuxt-link>
+        </div>
+
+        <div class="branch branch3">
+          <span class="dot"></span>
+          <nuxt-link to="/hub3" class="hub-link">Tribute Building</nuxt-link>
+        </div>
+
+        <div class="branch branch4">
+          <span class="dot"></span>
+          <nuxt-link to="/hub4" class="hub-link">Deir functionality</nuxt-link>
+        </div>
+      </div>
+    </template>
+  </HubVideo>
 </template>
 
 <script>
 // import Header from '~/components/Header.vue'
-import sanity from '~/plugins/sanity'
+import sanity from "~/plugins/sanity";
 
 export default {
   // components: { Header },
@@ -39,7 +44,9 @@ export default {
     return {
       slides: [],
       currentSlide: 0,
-    }
+      videoSrc: "/videos/home.mp4",
+      showOverlay: false,
+    };
   },
   async asyncData() {
     const query = `*[_type == "heroSlideshow"][0]{
@@ -49,23 +56,41 @@ export default {
         },
         caption
       }
-    }`
-    const result = await sanity.fetch(query)
+    }`;
+    const result = await sanity.fetch(query);
     return {
       slides: result?.slides || [],
-    }
+    };
   },
   mounted() {
-    this.startSlideRotation()
+    const hasSeen = localStorage.getItem("homeVideoSeen");
+    const videoWrapper = this.$refs.homeVideo;
+    const videoEl = videoWrapper?.$el?.querySelector("video");
+
+    if (hasSeen && videoEl) {
+      // Wait for video metadata to load before setting currentTime
+      videoEl.addEventListener("loadedmetadata", () => {
+        // Jump to end of video
+        videoEl.currentTime = videoEl.duration - 0.05;
+        videoEl.pause();
+        this.showOverlay = true;
+      });
+    }
   },
   methods: {
+    onVideoEnded() {
+      // Show text when video finishes
+      this.showOverlay = true;
+      // Mark that the user has seen the intro
+      localStorage.setItem("homeVideoSeen", "true");
+    },
     startSlideRotation() {
       setInterval(() => {
-        this.currentSlide = (this.currentSlide + 1) % this.slides.length
-      }, 5000)
+        this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+      }, 5000);
     },
   },
-}
+};
 </script>
 
 <style scoped>
@@ -87,14 +112,14 @@ export default {
   align-items: center;
 }
 
-.header-center{
+.header-center {
   position: absolute;
   top: 20px;
   left: 50%;
   transform: translateX(-50%);
 }
 
-.logo{
+.logo {
   width: 10%;
   height: auto;
 }
@@ -135,7 +160,7 @@ export default {
 .hero-overlay {
   text-align: center;
   color: white;
-  text-shadow: 0 0 15px rgba(0,0,0,0.7);
+  text-shadow: 0 0 15px rgba(0, 0, 0, 0.7);
   display: flex;
   flex-direction: column;
   gap: 40px;
@@ -165,8 +190,8 @@ export default {
 
 .btn-ghost {
   padding: 0.7em 2.2em;
-    /* font-weight: 700; */
-    font-size: 0.6rem;
+  /* font-weight: 700; */
+  font-size: 0.6rem;
   color: white;
   border: 1px solid rgba(255 255 255 / 0.5);
   border-radius: 30px;
@@ -175,8 +200,8 @@ export default {
   transition: border-color 0.3s ease, color 0.3s ease;
   user-select: none;
   background-color: rgba(255, 255, 255, 20%) !important;
-   -webkit-backdrop-filter: blur(10px);
-   backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
 }
 .btn-ghost:hover {
   border-color: white;

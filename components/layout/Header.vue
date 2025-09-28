@@ -57,6 +57,11 @@ export default {
   width: 95vw;
   /* max-width: 1200px; */
   background: #f5f5f5;
+  background: transparent;
+   border: .05vw solid rgba(48, 48, 48, 0.4);
+   /* background-color: #ffffff !important; */
+   backdrop-filter: blur(10px);
+   -webkit-backdrop-filter: blur(10px);
   border-radius: 16px;
   display: flex;
   justify-content: center;
