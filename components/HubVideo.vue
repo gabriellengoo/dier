@@ -1,124 +1,134 @@
-<template>
-  <div class="video-wrapper relative w-screen h-screen overflow-hidden">
-    <!-- Intro video (Main → Hub) -->
-    <video
-      v-if="stage === 'intro'"
-      ref="videoEl"
-      :src="introSrc"
-      autoplay
-      muted
-      playsinline
-      class="absolute top-0 left-0 w-full h-full object-cover"
-      @ended="onIntroEnded"
-    ></video>
+<script setup>
+import { computed, nextTick, onMounted, ref, watch } from 'vue'
 
-    <!-- Idle video showing last frame -->
-    <video
-      v-else-if="stage === 'idle'"
-      ref="videoEl"
-      :src="introSrc"
-      autoplay
-      muted
-      playsinline
-      class="absolute top-0 left-0 w-full h-full object-cover"
-    ></video>
+const props = defineProps({
+  introSrc: { type: String, required: true },
+  stillSrc: { type: String, required: true },
+  exitSrc: String,
+  storageKey: String,
+  holdIntro: Boolean,
+})
+const emit = defineEmits(['ready-change'])
 
-    <!-- Exit video (Hub → next route) -->
-    <video
-      v-else-if="stage === 'exit'"
-      ref="videoEl"
-      :src="exitSrc"
-      autoplay
-      muted
-      playsinline
-      class="absolute top-0 left-0 w-full h-full object-cover"
-      @ended="onExitEnded"
-    ></video>
+const video = ref(null)
+const ready = ref(false)
+const exiting = ref(false)
+const reducedMotion = ref(false)
+const sceneReady = computed(() => ready.value && !exiting.value)
+let exitNavigation
 
-    <!-- Overlay -->
-    <div v-if="showOverlay" class="absolute inset-0 flex flex-col items-center justify-center text-white z-10">
-      <slot :startExit="startExit" :goToHub="goToHub" :showOverlay="showOverlay" />
-    </div>
-  </div>
-</template>
+watch(sceneReady, ready => emit('ready-change', ready))
 
-<script>
-export default {
-  props: {
-    introSrc: { type: String, required: true },
-    exitSrc: { type: String, required: true },
-    storageKey: { type: String, default: null } // only for home page
-  },
-  data() {
-    return {
-      stage: 'intro', // intro → idle → exit
-      showOverlay: false,
-      nextRoute: null
-    }
-  },
-  mounted() {
-    // Only home page uses localStorage
-    if (this.storageKey) {
-      const seen = localStorage.getItem(this.storageKey)
-      const video = this.$refs.videoEl
+function finishIntro() {
+  ready.value = true
 
-      if (seen && video) {
-        const setLastFrame = () => {
-          video.currentTime = video.duration - 0.05
-          video.pause()
-          this.stage = 'idle'
-          this.showOverlay = true
-          video.removeEventListener('loadedmetadata', setLastFrame)
-        }
-
-        if (video.readyState >= 1) {
-          setLastFrame()
-        } else {
-          video.addEventListener('loadedmetadata', setLastFrame)
-        }
-      }
-    }
-  },
-  methods: {
-    onIntroEnded() {
-      this.stage = 'idle'
-      this.showOverlay = true
-      if (this.storageKey) localStorage.setItem(this.storageKey, 'true')
-    },
-    startExit() {
-      this.stage = 'exit'
-      this.showOverlay = false
-    },
-    goToHub(route) {
-      this.nextRoute = route
-      this.startExit()
-    },
-    onExitEnded() {
-      if (this.nextRoute) {
-        this.$router.push(this.nextRoute)
-        this.nextRoute = null
-      } else {
-        this.$router.push('/')
-      }
+  if (props.storageKey) {
+    try {
+      localStorage.setItem(props.storageKey, 'true')
+    } catch {
+      // The city works with storage disabled.
     }
   }
 }
+
+onMounted(() => {
+  reducedMotion.value = matchMedia('(prefers-reduced-motion: reduce)').matches
+  let seen = false
+
+  if (props.storageKey) {
+    try {
+      seen = localStorage.getItem(props.storageKey) === 'true'
+    } catch {
+      // Play the intro when storage is unavailable.
+    }
+  }
+
+  if (seen || props.holdIntro || reducedMotion.value) {
+    ready.value = true
+  } else {
+    playVideo()
+  }
+})
+
+function playVideo() {
+  video.value?.play().catch(error => {
+    if (error.name !== 'AbortError') onVideoError()
+  })
+}
+
+function onVideoEnded() {
+  if (exiting.value) finishExit()
+  else finishIntro()
+}
+
+async function leaveTo(event, navigate) {
+  if (!props.exitSrc || reducedMotion.value || event.defaultPrevented ||
+      event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) {
+    return navigate(event)
+  }
+
+  event.preventDefault()
+  exitNavigation = navigate
+  exiting.value = true
+  await nextTick()
+  playVideo()
+}
+
+function finishExit() {
+  const navigate = exitNavigation
+  exitNavigation = undefined
+  navigate?.()
+}
+
+function onVideoError() {
+  if (exiting.value) finishExit()
+  else ready.value = true
+}
 </script>
 
+<template>
+  <div class="city-scene">
+    <video
+      ref="video"
+      :key="exiting ? 'exit' : 'intro'"
+      :src="exiting ? exitSrc : introSrc"
+      class="city-video"
+      :class="{ 'city-video-hidden': sceneReady }"
+      preload="none"
+      muted
+      playsinline
+      aria-hidden="true"
+      @ended="onVideoEnded"
+      @error="onVideoError"
+    />
+    <img v-if="sceneReady" :src="stillSrc" alt="" class="city-video" />
+    <slot
+      :ready="sceneReady"
+      :leave-to="leaveTo"
+    />
+  </div>
+</template>
+
 <style scoped>
-.video-wrapper {
+.city-scene {
   position: relative;
-  width: 100vw;
-  height: 100vh;
+  isolation: isolate;
+  min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
+  background: #171918;
 }
-video {
+
+.city-video {
   position: absolute;
-  top: 0;
-  left: 0;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  z-index: 0;
+  pointer-events: none;
+}
+
+.city-video-hidden {
+  visibility: hidden;
 }
 </style>

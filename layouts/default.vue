@@ -1,71 +1,90 @@
+<script setup>
+const route = useRoute()
+</script>
+
 <template>
-  <main class="min-h-full relative">
-    <LayoutHeader/>
-    
-    <!-- glitch overlay -->
-    <div
-      v-if="transitioning"
-      class="glitch-overlay absolute inset-0 z-50 pointer-events-none"
-    ></div>
-
-    <div class="layout-wrapper">
-      <Nuxt @routeChangeStart="onRouteChangeStart" @routeChangeComplete="onRouteChangeComplete"/>
-    </div>
-
-    <LayoutFooter/>
+  <header v-if="!route.meta.hideCityHeader" class="site-header">
+    <NuxtLink to="/" class="site-logo">
+      <img src="/logo2.png" alt="Dier home" width="1044" height="399" />
+    </NuxtLink>
+    <nav aria-label="Main menu">
+      <NuxtLink to="/">City</NuxtLink>
+      <NuxtLink to="/shop">Shop</NuxtLink>
+    </nav>
+  </header>
+  <main>
+    <slot />
   </main>
 </template>
 
-<script>
-export default {
-  data() {
-    return { transitioning: false }
-  },
-  methods: {
-    onRouteChangeStart() {
-      this.transitioning = true
-    },
-    onRouteChangeComplete() {
-      setTimeout(() => {
-        this.transitioning = false
-      }, 200) // glitch duration
-    }
-  }
-}
-</script>
-
 <style>
-.layout-wrapper {
-  width: 100vw;
-  height: 100vh;
-  background: rgb(255, 255, 255);
-  overflow: hidden;
+:root {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  background: #171918;
+  color: #fff;
 }
 
-html, body {
+body {
   margin: 0;
-  padding: 0;
-  background: rgb(255, 255, 255);
-  height: 100%;
 }
 
-/* glitch effect overlay */
-.glitch-overlay {
-  background: url('/glitch-frame.png') center/cover no-repeat;
-  /* mix-blend-mode: screen; */
+* {
+  box-sizing: border-box;
+}
+
+a {
+  color: inherit;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+.site-header {
   position: absolute;
-  z-index: 50;
-  top: 0;
-  left: 0;
-  opacity: 0.8;
-  animation: glitch-flicker 0.2s steps(2) infinite;
+  z-index: 2;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.65rem clamp(1rem, 4vw, 3rem);
+  color: #121310;
+  background: rgb(244 243 239 / 46%);
+  backdrop-filter: blur(24px) saturate(0.8);
+  -webkit-backdrop-filter: blur(24px) saturate(0.8);
 }
 
-@keyframes glitch-flicker {
-  0% { opacity: 0.8; transform: translate(0,0); }
-  25% { opacity: 0.6; transform: translate(-5px,2px); }
-  50% { opacity: 0.7; transform: translate(3px,-3px); }
-  75% { opacity: 0.5; transform: translate(-2px,1px); }
-  100% { opacity: 0.8; transform: translate(0,0); }
+.site-logo {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+}
+
+.site-logo img {
+  width: 5.25rem;
+  height: auto;
+}
+
+.site-header nav {
+  display: flex;
+  gap: clamp(1rem, 4vw, 2.75rem);
+}
+
+.site-header nav a {
+  display: grid;
+  min-height: 2.75rem;
+  place-items: center;
+  min-width: 2.5rem;
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.site-header nav a:hover {
+  font-weight: 700;
 }
 </style>
