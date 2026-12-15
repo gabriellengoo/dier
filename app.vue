@@ -6,7 +6,7 @@ useHead({
 
 useSeoMeta({
   title: 'Dier | Online Shop for Bracelets and Accessories',
-  description: 'Explore the Dier city and shop cuff bracelets and accessories by collection.',
+  description: 'Explore the Dier city and shop bracelets and accessories by collection.',
   ogSiteName: 'Dier',
   ogType: 'website',
   twitterCard: 'summary',

@@ -25,42 +25,10 @@ const products = [
   bracelet(1, 'Blue', config.shopifyBlueCheckoutUrl),
   bracelet(2, 'Black', config.shopifyBlackCheckoutUrl),
   bracelet(3, 'Beige', config.shopifyBeigeCheckoutUrl),
-  {
-    id: 'cuff-01',
-    name: 'Product 4',
-    images: ['/product-images/cuff-01.png'],
-    finish: 'Silver',
-    price: '£45.00',
-    description: 'An open cuff with a polished silver-tone finish and softly rounded ends.',
-    checkoutUrl: config.shopifyCuff01CheckoutUrl,
-  },
-  {
-    id: 'cuff-02',
-    name: 'Product 5',
-    images: ['/product-images/cuff-02.png'],
-    finish: 'Graphite',
-    price: '£45.00',
-    description: 'An open cuff with a matte graphite finish and softly rounded ends.',
-    checkoutUrl: config.shopifyCuff02CheckoutUrl,
-  },
 ]
 const collections = ['Male', 'Female', 'Unisex']
-const teasers = [
-  { shape: 'tee', collection: 'Male', tone: '#454743' },
-  { shape: 'hood', collection: 'Unisex', tone: '#4b4947' },
-  { shape: 'bag', collection: 'Female', tone: '#746863' },
-  { shape: 'trousers', collection: 'Male', tone: '#57534d' },
-  { shape: 'hood', collection: 'Female', tone: '#756c64' },
-  { shape: 'bag', collection: 'Unisex', tone: '#383d3e' },
-  { shape: 'trousers', collection: 'Female', tone: '#676759' },
-  { shape: 'tee', collection: 'Unisex', tone: '#5e615d' },
-]
-
 const product = computed(() => products.find(item => item.id === route.query.item))
 const collection = computed(() => collections.find(name => name.toLowerCase() === route.query.collection))
-const visibleTeasers = computed(() => collection.value
-  ? teasers.filter(teaser => teaser.collection === collection.value)
-  : teasers)
 const detailTitle = ref(null)
 const catalog = ref(null)
 const enlarged = ref(false)
@@ -118,7 +86,7 @@ const pageTitle = computed(() => product.value
   : `${collection.value ? `${collection.value} Collection` : 'Shop'} | Dier Bracelets and Accessories`)
 const pageDescription = computed(() => product.value
   ? `Explore the Dier ${product.value.name} bracelet. ${product.value.description}`
-  : `Browse Dier cuff bracelets and accessories in the ${collection.value ? `${collection.value} collection` : 'online shop'}.`)
+  : `Browse Dier bracelets and accessories in the ${collection.value ? `${collection.value} collection` : 'online shop'}.`)
 
 useSeoMeta({
   title: pageTitle,
@@ -142,7 +110,7 @@ useSeoMeta({
       <div class="image-controls">
         <NuxtLink v-if="product" :to="shopLink()" custom v-slot="{ href, navigate }">
           <a :href="href" class="icon-control" aria-label="Back to products" @click="changeProduct($event, navigate)">
-            <ShopIcon name="back" />
+            <ShopIcon name="back" /> Back
           </a>
         </NuxtLink>
         <button
@@ -153,6 +121,7 @@ useSeoMeta({
           @click="enlarged = !enlarged"
         >
           <ShopIcon :name="enlarged ? 'minus' : 'plus'" />
+          <span v-if="product">{{ enlarged ? 'Reset' : 'Zoom' }}</span>
         </button>
       </div>
       <h1 v-if="!product" class="visually-hidden">Shop</h1>
@@ -178,14 +147,15 @@ useSeoMeta({
         class="icon-control basket-control"
         :aria-label="basketUrl ? 'Basket' : 'Basket, 0 items'"
       >
-        <span v-if="!basketUrl" aria-hidden="true">0</span>
+        <span v-if="product">Basket</span>
+        <span v-else-if="!basketUrl" aria-hidden="true">0</span>
         <ShopIcon name="basket" />
       </component>
     </div>
 
     <article v-if="product" :key="product.id" class="product-detail" @keydown.esc="router.push(shopLink())">
       <!-- Fade the near-white studio backdrop into the video while keeping the original JPEGs. -->
-      <svg v-if="product.images.length > 1" width="0" height="0" aria-hidden="true" class="photo-filter">
+      <svg width="0" height="0" aria-hidden="true" class="photo-filter">
         <filter id="studio-white" color-interpolation-filters="sRGB">
           <feColorMatrix values="1 0 0 0 0
                                  0 1 0 0 0
@@ -193,26 +163,28 @@ useSeoMeta({
                                  -3 -4 -3 9.2 0" />
         </filter>
       </svg>
-      <img
-        class="detail-image"
-        :class="{ 'studio-photo': product.images.length > 1 }"
-        :src="product.images[photoIndex]"
-        :style="{ viewTransitionName: product.id }"
-        :alt="`${product.finish} bracelet, view ${photoIndex + 1} of ${product.images.length}`"
-      />
-      <div v-if="product.images.length > 1" class="photo-picker" role="group" aria-label="Product photos">
-        <button
-          v-for="(image, index) in product.images"
-          :key="image"
-          type="button"
-          class="icon-control"
-          :aria-label="`Show photo ${index + 1}`"
-          :aria-pressed="photoIndex === index"
-          @click="photoIndex = index"
-        >{{ index + 1 }}</button>
+      <div class="photo-panel">
+        <img
+          class="detail-image"
+          :src="product.images[photoIndex]"
+          :style="{ viewTransitionName: product.id }"
+          :alt="`${product.finish} bracelet, view ${photoIndex + 1} of ${product.images.length}`"
+        />
+        <div class="photo-picker" role="group" aria-label="Product photos">
+          <button
+            v-for="(image, index) in product.images"
+            :key="image"
+            type="button"
+            class="icon-control"
+            :aria-label="`Show photo ${index + 1}`"
+            :aria-pressed="photoIndex === index"
+            @click="photoIndex = index"
+          >{{ index + 1 }}</button>
+        </div>
       </div>
       <div class="detail-content">
         <h1 ref="detailTitle" tabindex="-1">{{ product.name }}</h1>
+        <p>{{ product.description }}</p>
         <p v-if="product.price" class="detail-price">{{ product.price }}</p>
         <component
           :is="productCheckoutUrl ? 'a' : 'button'"
@@ -223,12 +195,8 @@ useSeoMeta({
           class="icon-control"
           aria-label="Add to basket"
         >
-          <ShopIcon name="plus" />
+          <ShopIcon name="plus" /> Add to basket
         </component>
-        <details class="product-information">
-          <summary>Information</summary>
-          <p>{{ product.description }}</p>
-        </details>
       </div>
     </article>
 
@@ -246,16 +214,6 @@ useSeoMeta({
             <span>{{ item.name }}</span>
           </a>
         </NuxtLink>
-      </li>
-      <li
-        v-for="teaser in visibleTeasers"
-        :key="`${teaser.collection}-${teaser.shape}`"
-        class="catalog-card teaser-card"
-        aria-hidden="true"
-      >
-        <div class="teaser" :style="{ '--teaser-tone': teaser.tone }">
-          <div :class="`teaser-shape teaser-${teaser.shape}`"></div>
-        </div>
       </li>
     </ul>
   </div>
@@ -360,9 +318,10 @@ useSeoMeta({
 
 .catalog {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 0.85rem clamp(0.3rem, 2vw, 1.3rem);
-  margin: 0;
+  max-width: 72rem;
+  margin: 0 auto;
   padding: 0;
   list-style: none;
   view-transition-name: catalog;
@@ -395,57 +354,16 @@ useSeoMeta({
   aspect-ratio: 1;
 }
 
-.teaser-card {
-  display: grid;
-  place-items: center;
-  min-height: clamp(10rem, 19vw, 21rem);
-}
-
-.teaser {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  overflow: hidden;
-  filter: blur(clamp(6px, 1vw, 15px));
-}
-
-.teaser-shape {
-  width: 56%;
-  aspect-ratio: 1;
-  background: var(--teaser-tone);
-  opacity: 0.58;
-}
-
-.teaser-tee {
-  clip-path: polygon(26% 12%, 40% 7%, 60% 7%, 74% 12%, 98% 34%, 84% 53%, 75% 46%, 74% 87%, 26% 87%, 25% 46%, 16% 53%, 2% 34%);
-  transform: rotate(-7deg);
-}
-
-.teaser-hood {
-  clip-path: polygon(39% 8%, 59% 7%, 68% 28%, 82% 34%, 94% 84%, 76% 84%, 71% 73%, 70% 91%, 30% 91%, 29% 73%, 24% 84%, 6% 84%, 18% 34%, 32% 28%);
-  transform: rotate(8deg);
-}
-
-.teaser-bag {
-  clip-path: polygon(33% 12%, 68% 12%, 77% 35%, 87% 43%, 91% 79%, 80% 89%, 20% 89%, 9% 79%, 13% 43%, 23% 35%);
-  transform: rotate(-12deg);
-}
-
-.teaser-trousers {
-  clip-path: polygon(24% 6%, 76% 6%, 82% 94%, 58% 94%, 50% 43%, 42% 94%, 18% 94%);
-  transform: rotate(5deg);
-}
-
 .detail-open {
   isolation: isolate;
   background: #171918 url('/videos/home.jpg') center / cover fixed;
-  color: #fff;
-  font-size: 0.82rem;
-  text-shadow: 0 1px 4px #000;
+  color: #121310;
+  font-size: 0.8rem;
 }
 
-.detail-background,
-.detail-open::before {
+.detail-background {
+  z-index: -1;
+  object-fit: cover;
   position: fixed;
   inset: 0;
   width: 100%;
@@ -453,15 +371,32 @@ useSeoMeta({
   pointer-events: none;
 }
 
-.detail-background {
-  z-index: -2;
-  object-fit: cover;
+.detail-open .shop-controls .icon-control,
+.photo-panel,
+.detail-content {
+  background: rgb(244 243 239 / 56%);
+  backdrop-filter: blur(18px) saturate(0.8);
+  -webkit-backdrop-filter: blur(18px) saturate(0.8);
+  border: 1px solid #ffffffa6;
+  border-radius: 6px;
 }
 
-.detail-open::before {
-  content: "";
-  z-index: -1;
-  background: rgb(0 0 0 / 56%);
+.detail-open .image-controls {
+  gap: 0.4rem;
+}
+
+.detail-open .shop-controls .icon-control {
+  padding: 0 0.75rem;
+  white-space: nowrap;
+}
+
+.detail-open .shop-controls .icon-control:enabled:hover,
+.detail-open .shop-controls a:hover {
+  background: rgb(244 243 239 / 75%);
+}
+
+.photo-panel {
+  overflow: hidden;
 }
 
 .photo-filter {
@@ -470,7 +405,8 @@ useSeoMeta({
 
 .photo-picker {
   display: flex;
-  margin-top: 1rem;
+  justify-content: center;
+  border-top: 1px solid #ffffff66;
 }
 
 .photo-picker [aria-pressed="true"] {
@@ -480,18 +416,16 @@ useSeoMeta({
 
 .product-detail {
   display: grid;
-  justify-items: center;
-  padding: 1rem 0 3rem;
+  width: min(100%, 24rem, max(18rem, 40svh));
+  margin: 1rem auto 0;
+  gap: 0.75rem;
 }
 
 .detail-image {
-  width: min(22rem, 78vw, 50svh);
-  aspect-ratio: 1;
-}
-
-.detail-image.studio-photo {
   aspect-ratio: 3 / 4;
-  width: min(24rem, 80vw, 39svh);
+  width: 100%;
+  max-height: 54svh;
+  transform-origin: center bottom;
   filter: url(#studio-white);
 }
 
@@ -499,51 +433,32 @@ useSeoMeta({
   display: grid;
   justify-items: center;
   gap: 0.6rem;
-  width: min(100%, 18rem);
-  margin-top: 0.8rem;
+  padding: 1rem 1rem 0.5rem;
   text-align: center;
 }
 
 .detail-content h1,
-.detail-price,
-.product-information p {
+.detail-content p {
   margin: 0;
-  font: inherit;
+}
+
+.detail-content h1 {
+  font-size: 1rem;
+  font-weight: 500;
 }
 
 .detail-content h1:focus {
   outline: none;
 }
 
-.product-information summary {
-  display: inline-grid;
-  min-height: 2.75rem;
-  place-items: center;
-  list-style: none;
-  cursor: pointer;
-}
-
-.product-information summary::-webkit-details-marker {
-  display: none;
-}
-
-.product-information p {
-  margin-top: 0.35rem;
-}
-
-@media (max-width: 920px) {
-  .catalog {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+.detail-content .icon-control {
+  width: 100%;
+  border-top: 1px solid #ffffffa6;
 }
 
 @media (max-width: 600px) {
   .catalog {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .teaser-card {
-    min-height: clamp(8rem, 46vw, 13rem);
   }
 }
 
@@ -565,8 +480,6 @@ html.shop-page {
 ::view-transition-group(blue),
 ::view-transition-group(black),
 ::view-transition-group(beige),
-::view-transition-group(cuff-01),
-::view-transition-group(cuff-02),
 ::view-transition-group(catalog) {
   animation-duration: 440ms;
   animation-timing-function: cubic-bezier(.2, .7, .25, 1);
@@ -575,9 +488,7 @@ html.shop-page {
 ::view-transition-old(catalog),
 ::view-transition-old(blue):only-child,
 ::view-transition-old(black):only-child,
-::view-transition-old(beige):only-child,
-::view-transition-old(cuff-01):only-child,
-::view-transition-old(cuff-02):only-child {
+::view-transition-old(beige):only-child {
   animation: catalog-expand 360ms ease-out both;
 }
 

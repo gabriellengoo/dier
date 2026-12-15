@@ -41,7 +41,7 @@ const pageTitle = computed(() => location.value.path === '/'
   : `${location.value.name} | Dier City`)
 const pageDescription = computed(() => location.value.collection
   ? `Explore the ${location.value.name} hub in Dier City and continue to its online shop collection.`
-  : 'Explore the Dier city and shop cuff bracelets and accessories by collection.')
+  : 'Explore the Dier city and shop bracelets and accessories by collection.')
 
 useSeoMeta({
   title: pageTitle,

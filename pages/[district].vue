@@ -6,10 +6,8 @@ definePageMeta({
     if (to.params.district !== 'hub1') return
 
     switch (to.query.category) {
-      case 'accessories': {
-        const item = ['01', '02'].includes(to.query.colorway) ? `cuff-${to.query.colorway}` : undefined
-        return navigateTo({ path: '/shop', query: { item } }, { replace: true })
-      }
+      case 'accessories':
+        return navigateTo('/shop', { replace: true })
       case 'men':
       case 'male':
         return navigateTo('/hub2', { replace: true })

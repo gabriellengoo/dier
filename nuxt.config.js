@@ -10,8 +10,6 @@ export default defineNuxtConfig({
       shopifyBlueCheckoutUrl: '',
       shopifyBlackCheckoutUrl: '',
       shopifyBeigeCheckoutUrl: '',
-      shopifyCuff01CheckoutUrl: '',
-      shopifyCuff02CheckoutUrl: '',
     },
   },
   vite: {
