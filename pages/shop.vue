@@ -110,7 +110,7 @@ useSeoMeta({
       <div class="image-controls">
         <NuxtLink v-if="product" :to="shopLink()" custom v-slot="{ href, navigate }">
           <a :href="href" class="icon-control" aria-label="Back to products" @click="changeProduct($event, navigate)">
-            <ShopIcon name="back" /> Back
+            <ShopIcon name="back" />
           </a>
         </NuxtLink>
         <button
@@ -121,7 +121,6 @@ useSeoMeta({
           @click="enlarged = !enlarged"
         >
           <ShopIcon :name="enlarged ? 'minus' : 'plus'" />
-          <span v-if="product">{{ enlarged ? 'Reset' : 'Zoom' }}</span>
         </button>
       </div>
       <h1 v-if="!product" class="visually-hidden">Shop</h1>
@@ -147,8 +146,7 @@ useSeoMeta({
         class="icon-control basket-control"
         :aria-label="basketUrl ? 'Basket' : 'Basket, 0 items'"
       >
-        <span v-if="product">Basket</span>
-        <span v-else-if="!basketUrl" aria-hidden="true">0</span>
+        <span v-if="!basketUrl" aria-hidden="true">0</span>
         <ShopIcon name="basket" />
       </component>
     </div>
@@ -183,8 +181,7 @@ useSeoMeta({
         </div>
       </div>
       <div class="detail-content">
-        <h1 ref="detailTitle" tabindex="-1">{{ product.name }}</h1>
-        <p>{{ product.description }}</p>
+        <h1 class="visually-hidden" ref="detailTitle" tabindex="-1">{{ product.name }}</h1>
         <p v-if="product.price" class="detail-price">{{ product.price }}</p>
         <component
           :is="productCheckoutUrl ? 'a' : 'button'"
@@ -195,8 +192,12 @@ useSeoMeta({
           class="icon-control"
           aria-label="Add to basket"
         >
-          <ShopIcon name="plus" /> Add to basket
+          <ShopIcon name="plus" />
         </component>
+        <details class="product-information">
+          <summary>Information</summary>
+          <p>{{ product.description }}</p>
+        </details>
       </div>
     </article>
 
@@ -318,10 +319,9 @@ useSeoMeta({
 
 .catalog {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 0.85rem clamp(0.3rem, 2vw, 1.3rem);
-  max-width: 72rem;
-  margin: 0 auto;
+  margin: 0;
   padding: 0;
   list-style: none;
   view-transition-name: catalog;
@@ -358,7 +358,7 @@ useSeoMeta({
   isolation: isolate;
   background: #171918 url('/videos/home.jpg') center / cover fixed;
   color: #121310;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
 }
 
 .detail-background {
@@ -377,22 +377,7 @@ useSeoMeta({
   background: rgb(244 243 239 / 56%);
   backdrop-filter: blur(18px) saturate(0.8);
   -webkit-backdrop-filter: blur(18px) saturate(0.8);
-  border: 1px solid #ffffffa6;
   border-radius: 6px;
-}
-
-.detail-open .image-controls {
-  gap: 0.4rem;
-}
-
-.detail-open .shop-controls .icon-control {
-  padding: 0 0.75rem;
-  white-space: nowrap;
-}
-
-.detail-open .shop-controls .icon-control:enabled:hover,
-.detail-open .shop-controls a:hover {
-  background: rgb(244 243 239 / 75%);
 }
 
 .photo-panel {
@@ -406,7 +391,7 @@ useSeoMeta({
 .photo-picker {
   display: flex;
   justify-content: center;
-  border-top: 1px solid #ffffff66;
+  margin-top: 1rem;
 }
 
 .photo-picker [aria-pressed="true"] {
@@ -416,16 +401,13 @@ useSeoMeta({
 
 .product-detail {
   display: grid;
-  width: min(100%, 24rem, max(18rem, 40svh));
-  margin: 1rem auto 0;
-  gap: 0.75rem;
+  justify-items: center;
+  padding: 1rem 0 3rem;
 }
 
 .detail-image {
   aspect-ratio: 3 / 4;
-  width: 100%;
-  max-height: 54svh;
-  transform-origin: center bottom;
+  width: min(24rem, 80vw, 39svh);
   filter: url(#studio-white);
 }
 
@@ -433,27 +415,42 @@ useSeoMeta({
   display: grid;
   justify-items: center;
   gap: 0.6rem;
-  padding: 1rem 1rem 0.5rem;
+  width: min(100%, 18rem);
+  margin-top: 0.8rem;
+  padding: 0.5rem;
   text-align: center;
 }
 
-.detail-content h1,
-.detail-content p {
+.detail-price,
+.product-information p {
   margin: 0;
-}
-
-.detail-content h1 {
-  font-size: 1rem;
-  font-weight: 500;
+  font: inherit;
 }
 
 .detail-content h1:focus {
   outline: none;
 }
 
-.detail-content .icon-control {
-  width: 100%;
-  border-top: 1px solid #ffffffa6;
+.product-information summary {
+  display: inline-grid;
+  min-height: 2.75rem;
+  place-items: center;
+  list-style: none;
+  cursor: pointer;
+}
+
+.product-information summary::-webkit-details-marker {
+  display: none;
+}
+
+.product-information p {
+  margin-top: 0.35rem;
+}
+
+@media (max-width: 920px) {
+  .catalog {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 600px) {
