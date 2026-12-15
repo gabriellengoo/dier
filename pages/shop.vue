@@ -8,10 +8,27 @@ const route = useRoute()
 const router = useRouter()
 const config = useRuntimeConfig().public
 
+function bracelet(number, finish, checkoutUrl) {
+  const id = finish.toLowerCase()
+  return {
+    id,
+    name: `Product ${number}`,
+    finish,
+    description: `${finish} bracelet with stitched edges and square pyramid studs.`,
+    images: [1, 2, 3, 4].map(view => `/product-images/${id}-${view}.jpg`),
+    checkoutUrl,
+  }
+}
+
+const photoIndex = ref(0)
 const products = [
+  bracelet(1, 'Blue', config.shopifyBlueCheckoutUrl),
+  bracelet(2, 'Black', config.shopifyBlackCheckoutUrl),
+  bracelet(3, 'Beige', config.shopifyBeigeCheckoutUrl),
   {
     id: 'cuff-01',
-    name: 'Cuff 01',
+    name: 'Product 4',
+    images: ['/product-images/cuff-01.png'],
     finish: 'Silver',
     price: '£45.00',
     description: 'An open cuff with a polished silver-tone finish and softly rounded ends.',
@@ -19,7 +36,8 @@ const products = [
   },
   {
     id: 'cuff-02',
-    name: 'Cuff 02',
+    name: 'Product 5',
+    images: ['/product-images/cuff-02.png'],
     finish: 'Graphite',
     price: '£45.00',
     description: 'An open cuff with a matte graphite finish and softly rounded ends.',
@@ -83,6 +101,7 @@ function changeProduct(event, navigate) {
 }
 
 watch(product, async (current, previous) => {
+  photoIndex.value = 0
   enlarged.value = false
   await nextTick()
 
@@ -110,7 +129,15 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="storefront" :class="{ 'images-enlarged': enlarged }">
+  <div class="storefront" :class="{ 'images-enlarged': enlarged, 'detail-open': product }">
+    <video
+      v-if="product"
+      class="detail-background"
+      src="/videos/home.mp4"
+      poster="/videos/home.jpg"
+      autoplay muted loop playsinline
+      aria-hidden="true"
+    />
     <div class="shop-controls">
       <div class="image-controls">
         <NuxtLink v-if="product" :to="shopLink()" custom v-slot="{ href, navigate }">
@@ -157,17 +184,36 @@ useSeoMeta({
     </div>
 
     <article v-if="product" :key="product.id" class="product-detail" @keydown.esc="router.push(shopLink())">
+      <!-- Fade the near-white studio backdrop into the video while keeping the original JPEGs. -->
+      <svg v-if="product.images.length > 1" width="0" height="0" aria-hidden="true" class="photo-filter">
+        <filter id="studio-white" color-interpolation-filters="sRGB">
+          <feColorMatrix values="1 0 0 0 0
+                                 0 1 0 0 0
+                                 0 0 1 0 0
+                                 -3 -4 -3 9.2 0" />
+        </filter>
+      </svg>
       <img
         class="detail-image"
-        :src="`/product-images/${product.id}.png`"
+        :class="{ 'studio-photo': product.images.length > 1 }"
+        :src="product.images[photoIndex]"
         :style="{ viewTransitionName: product.id }"
-        :alt="`${product.finish} cuff bracelet`"
-        width="1254"
-        height="1254"
+        :alt="`${product.finish} bracelet, view ${photoIndex + 1} of ${product.images.length}`"
       />
+      <div v-if="product.images.length > 1" class="photo-picker" role="group" aria-label="Product photos">
+        <button
+          v-for="(image, index) in product.images"
+          :key="image"
+          type="button"
+          class="icon-control"
+          :aria-label="`Show photo ${index + 1}`"
+          :aria-pressed="photoIndex === index"
+          @click="photoIndex = index"
+        >{{ index + 1 }}</button>
+      </div>
       <div class="detail-content">
         <h1 ref="detailTitle" tabindex="-1">{{ product.name }}</h1>
-        <p class="detail-price">{{ product.price }}</p>
+        <p v-if="product.price" class="detail-price">{{ product.price }}</p>
         <component
           :is="productCheckoutUrl ? 'a' : 'button'"
           :href="productCheckoutUrl"
@@ -191,9 +237,9 @@ useSeoMeta({
         <NuxtLink :to="shopLink(item.id)" custom v-slot="{ href, navigate }">
           <a :href="href" :data-product="item.id" @click="changeProduct($event, navigate)">
             <img
-              :src="`/product-images/${item.id}.png`"
+              :src="item.images[0]"
               :style="{ viewTransitionName: item.id }"
-              alt=""
+              :alt="`${item.finish} bracelet`"
               width="1254"
               height="1254"
             />
@@ -390,23 +436,71 @@ useSeoMeta({
   transform: rotate(5deg);
 }
 
+.detail-open {
+  isolation: isolate;
+  background: #171918 url('/videos/home.jpg') center / cover fixed;
+  color: #fff;
+  font-size: 0.82rem;
+  text-shadow: 0 1px 4px #000;
+}
+
+.detail-background,
+.detail-open::before {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.detail-background {
+  z-index: -2;
+  object-fit: cover;
+}
+
+.detail-open::before {
+  content: "";
+  z-index: -1;
+  background: rgb(0 0 0 / 56%);
+}
+
+.photo-filter {
+  position: absolute;
+}
+
+.photo-picker {
+  display: flex;
+  margin-top: 1rem;
+}
+
+.photo-picker [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
 .product-detail {
   display: grid;
   justify-items: center;
-  padding: clamp(3rem, 10vh, 7rem) 0 3rem;
+  padding: 1rem 0 3rem;
 }
 
 .detail-image {
-  width: min(6.4rem, 20vw);
+  width: min(22rem, 78vw, 50svh);
   aspect-ratio: 1;
+}
+
+.detail-image.studio-photo {
+  aspect-ratio: 3 / 4;
+  width: min(24rem, 80vw, 39svh);
+  filter: url(#studio-white);
 }
 
 .detail-content {
   display: grid;
   justify-items: center;
-  gap: 1.2rem;
+  gap: 0.6rem;
   width: min(100%, 18rem);
-  margin-top: 1.75rem;
+  margin-top: 0.8rem;
   text-align: center;
 }
 
@@ -454,6 +548,8 @@ useSeoMeta({
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .detail-background { display: none; }
+
   .catalog-card img,
   .detail-image {
     transition: none;
@@ -466,6 +562,9 @@ html.shop-page {
   background: #fff;
 }
 
+::view-transition-group(blue),
+::view-transition-group(black),
+::view-transition-group(beige),
 ::view-transition-group(cuff-01),
 ::view-transition-group(cuff-02),
 ::view-transition-group(catalog) {
@@ -474,6 +573,9 @@ html.shop-page {
 }
 
 ::view-transition-old(catalog),
+::view-transition-old(blue):only-child,
+::view-transition-old(black):only-child,
+::view-transition-old(beige):only-child,
 ::view-transition-old(cuff-01):only-child,
 ::view-transition-old(cuff-02):only-child {
   animation: catalog-expand 360ms ease-out both;
